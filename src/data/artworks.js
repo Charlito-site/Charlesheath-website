@@ -1,0 +1,54 @@
+/**
+ * Artwork on this site.
+ *
+ * To add a piece:
+ * 1. Put an image in public/images/. A .webp around 1600px wide is a good size.
+ *    You can run `npm run optimize` after dropping a JPEG in assets/originals/
+ *    if you extend that script, or just export a web image yourself.
+ * 2. Copy an object below and update every field.
+ * 3. Save. The dev server will refresh. Publish again when you want it live.
+ *
+ * Paths start with / so they work at the domain root (charlesheath.com)
+ * and on any host that serves this site at /.
+ *
+ * series   Pieces that share a series name are grouped. Use
+ *          "The Who’s of Bryson" for the owl series. Use another name,
+ *          or leave it off, for other work.
+ * featured true lets that piece span the row on wider screens.
+ */
+
+export const credit = "© Charles Heath";
+
+export const gallery = [
+  {
+    id: "owls-on-a-branch",
+    title: "Owls on a branch",
+    series: "The Who’s of Bryson",
+    medium: "Scratchboard-style drawing",
+    description:
+      "Owls crowd a branch in this drawing: one hangs upside down, and a tiny face looks out of the trunk.",
+    alt: "Scratchboard-style drawing of whimsical owls on a branch against swirling blue. One owl hangs upside down, a small owl looks out of a hole in the trunk, and two more perch on the limb.",
+    src: "/images/the-whos-of-bryson.webp",
+    srcset:
+      "/images/the-whos-of-bryson-1000.webp 1000w, /images/the-whos-of-bryson.webp 1500w",
+    width: 1500,
+    height: 1473,
+    featured: true,
+  },
+];
+
+export const collection = [
+  {
+    id: "hinnant-2023-meritage",
+    title: "2023 Meritage",
+    medium: "Hinnant Family Vineyards · Charles Heath Collection",
+    description:
+      "A guitar-playing owl on the 2023 Meritage label. Handwriting on the glass reads Enjoy… Charles Heath.",
+    alt: "A hand holding a green wine bottle outdoors. The white label shows a scratchboard owl playing a guitar and reads Hinnant Family Vineyards, 2023 Meritage, Unfiltered, Charles Heath Collection. Handwriting on the glass reads Enjoy… Charles Heath.",
+    src: "/images/hinnant-2023-meritage.webp",
+    srcset:
+      "/images/hinnant-2023-meritage-900.webp 900w, /images/hinnant-2023-meritage.webp 1500w",
+    width: 1500,
+    height: 2000,
+  },
+];
