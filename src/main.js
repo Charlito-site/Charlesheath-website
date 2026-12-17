@@ -157,6 +157,36 @@ function renderCollection() {
   root.append(grid);
 }
 
+function everyClip() {
+  return [...document.querySelectorAll("#hero-video, .motion-video")];
+}
+
+function muteOthers(current) {
+  for (const other of everyClip()) {
+    if (other !== current) other.muted = true;
+  }
+}
+
+function syncClip(video) {
+  const scope = video.closest(".hero-art, .motion-piece");
+  if (!(scope instanceof HTMLElement)) return;
+  const play = scope.querySelector("[data-play]");
+  const sound = scope.querySelector("[data-sound]");
+  if (!(play instanceof HTMLButtonElement) || !(sound instanceof HTMLButtonElement)) return;
+  const title = scope.dataset.title || "this piece";
+  const playing = !video.paused && !video.ended;
+  play.setAttribute("aria-pressed", playing ? "true" : "false");
+  play.textContent = playing ? "Pause" : "Play";
+  play.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${title}`);
+  const soundOn = !video.muted;
+  sound.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  sound.textContent = soundOn ? "Sound on" : "Sound off";
+  sound.setAttribute(
+    "aria-label",
+    soundOn ? `Turn sound off for ${title}` : `Turn sound on for ${title}`,
+  );
+}
+
 function visibleRatio(element) {
   const rect = element.getBoundingClientRect();
   const viewportWidth = window.innerWidth || 1;
@@ -256,26 +286,6 @@ function renderMotion() {
     videos.push(video);
   });
 
-  const sync = (video) => {
-    const card = video.closest(".motion-piece");
-    if (!(card instanceof HTMLElement)) return;
-    const title = card.dataset.title || "this piece";
-    const play = card.querySelector("[data-play]");
-    const sound = card.querySelector("[data-sound]");
-    if (!(play instanceof HTMLButtonElement) || !(sound instanceof HTMLButtonElement)) return;
-    const playing = !video.paused && !video.ended;
-    play.setAttribute("aria-pressed", playing ? "true" : "false");
-    play.textContent = playing ? "Pause" : "Play";
-    play.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${title}`);
-    const soundOn = !video.muted;
-    sound.setAttribute("aria-pressed", soundOn ? "true" : "false");
-    sound.textContent = soundOn ? "Sound on" : "Sound off";
-    sound.setAttribute(
-      "aria-label",
-      soundOn ? `Turn sound off for ${title}` : `Turn sound on for ${title}`,
-    );
-  };
-
   const playVideo = (video) => {
     const pending = video.play();
     if (pending) pending.catch(() => {});
@@ -284,11 +294,11 @@ function renderMotion() {
   const reduced = () => prefersReduced.matches;
 
   for (const video of videos) {
-    video.addEventListener("play", () => sync(video));
-    video.addEventListener("pause", () => sync(video));
-    video.addEventListener("volumechange", () => sync(video));
-    video.addEventListener("ended", () => sync(video));
-    sync(video);
+    video.addEventListener("play", () => syncClip(video));
+    video.addEventListener("pause", () => syncClip(video));
+    video.addEventListener("volumechange", () => syncClip(video));
+    video.addEventListener("ended", () => syncClip(video));
+    syncClip(video);
   }
 
   root.addEventListener("click", (event) => {
@@ -301,11 +311,7 @@ function renderMotion() {
 
     if (target.closest("[data-sound]")) {
       const unmute = video.muted;
-      if (unmute) {
-        for (const other of videos) {
-          if (other !== video) other.muted = true;
-        }
-      }
+      if (unmute) muteOthers(video);
       video.muted = !unmute;
       return;
     }
@@ -351,14 +357,85 @@ function renderMotion() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      for (const video of videos) video.pause();
+      for (const video of everyClip()) video.pause();
       return;
     }
     if (reduced()) return;
-    for (const video of videos) {
+    for (const video of everyClip()) {
       if (video.dataset.userPaused === "true") continue;
       if (visibleRatio(video) >= 0.35) playVideo(video);
     }
+  });
+}
+
+function initHeroVideo() {
+  const video = document.querySelector("#hero-video");
+  if (!(video instanceof HTMLVideoElement)) return;
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = () => prefersReduced.matches;
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+
+  const playVideo = (clip) => {
+    const pending = clip.play();
+    if (pending) pending.catch(() => {});
+  };
+
+  video.addEventListener("play", () => syncClip(video));
+  video.addEventListener("pause", () => syncClip(video));
+  video.addEventListener("volumechange", () => syncClip(video));
+  syncClip(video);
+
+  video.closest(".hero-art")?.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest("[data-sound]")) {
+      const unmute = video.muted;
+      if (unmute) muteOthers(video);
+      video.muted = !unmute;
+      return;
+    }
+    if (target.closest("[data-play]") || target.closest("video")) {
+      if (video.paused || video.ended) {
+        delete video.dataset.userPaused;
+        playVideo(video);
+      } else {
+        video.dataset.userPaused = "true";
+        video.pause();
+      }
+    }
+  });
+
+  if (reduced()) {
+    video.autoplay = false;
+    video.removeAttribute("autoplay");
+    video.pause();
+  }
+
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const showing = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+        if (!showing) {
+          video.pause();
+          delete video.dataset.userPaused;
+          continue;
+        }
+        if (reduced() || video.dataset.userPaused === "true") continue;
+        playVideo(video);
+      }
+    },
+    { threshold: 0.35 },
+  );
+  watcher.observe(video);
+
+  prefersReduced.addEventListener("change", () => {
+    if (!reduced()) return;
+    video.dataset.userPaused = "true";
+    video.autoplay = false;
+    video.removeAttribute("autoplay");
+    video.pause();
   });
 }
 
@@ -502,6 +579,7 @@ function initProtection() {
 renderGallery();
 renderMotion();
 renderCollection();
+initHeroVideo();
 initLightbox();
 initNav();
 initHeaderTone();

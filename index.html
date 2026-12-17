@@ -26,13 +26,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link
-      rel="preload"
-      as="image"
-      href="/images/the-whos-of-bryson.webp"
-      imagesrcset="/images/the-whos-of-bryson-1000.webp 1000w, /images/the-whos-of-bryson.webp 1500w"
-      imagesizes="(min-width: 900px) 46vw, 92vw"
-    />
+    <link rel="preload" as="image" href="/videos/gallery-frog-loop-poster.jpg" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -94,33 +88,35 @@
             </div>
           </div>
 
-          <figure class="hero-art">
-            <button
-              class="frame-button"
-              type="button"
-              data-lightbox="gallery"
-              data-index="0"
-              aria-haspopup="dialog"
-            >
-              <span class="frame">
-                <span class="mat">
-                  <img
-                    src="/images/the-whos-of-bryson.webp"
-                    srcset="/images/the-whos-of-bryson-1000.webp 1000w, /images/the-whos-of-bryson.webp 1500w"
-                    sizes="(min-width: 900px) 46vw, 92vw"
-                    width="1500"
-                    height="1473"
-                    alt="Scratchboard-style drawing of whimsical owls on a branch against swirling blue. One owl hangs upside down, a small owl looks out of a hole in the trunk, and two more perch on the limb."
-                    fetchpriority="high"
-                    decoding="async"
-                    draggable="false"
+          <figure class="hero-art" data-title="Charles in the gallery">
+            <div class="motion-stage hero-stage">
+              <div class="frame">
+                <div class="mat">
+                  <video
+                    id="hero-video"
+                    class="hero-video"
+                    src="/videos/gallery-frog-loop.mp4"
+                    poster="/videos/gallery-frog-loop-poster.jpg"
+                    width="720"
+                    height="960"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    disablepictureinpicture
+                    aria-labelledby="hero-film-title"
                     data-protect="true"
-                  />
-                </span>
-              </span>
-            </button>
+                  ></video>
+                </div>
+              </div>
+              <div class="motion-controls" role="group" aria-label="Charles in the gallery playback">
+                <button type="button" class="motion-pill-btn" data-play>Play</button>
+                <button type="button" class="motion-pill-btn" data-sound>Sound off</button>
+              </div>
+            </div>
             <figcaption>
-              <span>The Who’s of Bryson</span>
+              <span id="hero-film-title">Charles in the gallery</span>
               <span>© Charles Heath</span>
             </figcaption>
           </figure>

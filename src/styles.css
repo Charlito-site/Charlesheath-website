@@ -473,6 +473,23 @@ body.nav-open .site-header {
   font-size: 0.98rem;
 }
 
+.hero-stage {
+  width: max-content;
+  max-width: 100%;
+}
+
+.hero-video {
+  display: block;
+  width: auto;
+  max-width: min(86vw, 420px);
+  max-height: min(62dvh, 680px);
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  background: #14110e;
+  cursor: pointer;
+}
+
 .hero-foot {
   margin-top: clamp(1.75rem, 4vw, 3rem);
   line-height: 0;
@@ -505,6 +522,25 @@ body.nav-open .site-header {
     width: min(100%, 40rem);
     margin-inline: auto;
   }
+
+  .hero-art,
+  .hero-stage {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero-stage {
+    margin-inline: auto;
+  }
+
+  .hero-video {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero-art figcaption {
+    width: 100%;
+  }
 }
 
 @media (min-width: 900px) {
@@ -520,7 +556,13 @@ body.nav-open .site-header {
 
   .hero-art {
     justify-self: end;
-    width: min(100%, 640px);
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .hero-video {
+    max-width: min(34vw, 440px);
+    max-height: calc(100dvh - 15.5rem);
   }
 }
 
@@ -534,6 +576,12 @@ body.nav-open .site-header {
   .hero-art .frame-button {
     width: fit-content;
     margin-left: auto;
+  }
+
+  .hero-video {
+    max-height: calc(100dvh - 13rem);
+    width: auto;
+    max-width: 100%;
   }
 }
 

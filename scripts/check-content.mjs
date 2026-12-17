@@ -153,7 +153,33 @@ if (signMeta.width !== 794 || signMeta.height !== 375) {
 if (/portrait-sign[\s\S]*drop-shadow/.test(css)) {
   fail("About signature has a CSS drop shadow");
 }
-if (!html.includes(gallery[0].src)) fail("Hero does not use the first gallery image");
+const heroStart = html.indexOf('id="top"');
+const heroHtml = html.slice(heroStart, html.indexOf('id="gallery"'));
+if (!heroHtml.includes('src="/videos/gallery-frog-loop.mp4"')) fail("Hero video is missing");
+if (!heroHtml.includes('poster="/videos/gallery-frog-loop-poster.jpg"')) fail("Hero poster is missing");
+if (heroHtml.includes("data-lightbox")) fail("Hero lightbox trigger should be removed");
+if (heroHtml.includes(gallery[0].src)) fail("Hero still shows the gallery still");
+if ((html.match(/gallery-frog-loop\.mp4/g) || []).length !== 1) {
+  fail("Frog video must appear only on the hero");
+}
+if (motion.some((item) => String(item.src).includes("gallery-frog-loop"))) {
+  fail("Frog video was added outside the hero");
+}
+if (!html.slice(html.indexOf('id="gallery"')).includes(gallery[0].src)) {
+  fail("Gallery image is missing from the page");
+}
+const heroVideoPath = path.join(root, "public/videos/gallery-frog-loop.mp4");
+try {
+  const buf = await readFile(heroVideoPath);
+  if (buf.length < 12 || buf.toString("ascii", 4, 8) !== "ftyp") fail("Hero video is not an MP4");
+} catch {
+  fail("Missing hero video file");
+}
+const heroPoster = await sharp(path.join(root, "public/videos/gallery-frog-loop-poster.jpg")).metadata();
+if (heroPoster.exif) fail("Hero poster still has EXIF data");
+if (heroPoster.width !== 720 || heroPoster.height !== 960) {
+  fail(`Hero poster is ${heroPoster.width}x${heroPoster.height}, expected 720x960`);
+}
 if (!/id="year"/.test(html)) fail("Footer year is missing");
 
 const hosted = `${html}\n${css}\n${main}`.match(/https?:\/\/[^\s"'<>)]+/g) || [];

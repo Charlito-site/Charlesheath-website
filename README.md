@@ -15,7 +15,7 @@ npm run dev
 
 Edit `src/data/artworks.js`. Each piece is one object in `gallery` (or `collection` for wine labels). Put the image file in `public/images/` and point `src` at it with a root-relative path such as `/images/new-owl.webp`.
 
-The hero picture is the same file as the first gallery piece. It is set in `index.html`.
+The hero film is only `public/videos/gallery-frog-loop.mp4`. It is set in `index.html` and does not appear anywhere else.
 
 Moving pictures live in the `motion` list in the same file. Put each `.mp4` and its poster `.jpg` in `public/videos/`.
 
