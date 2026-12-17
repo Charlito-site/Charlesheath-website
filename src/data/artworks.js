@@ -37,6 +37,47 @@ export const gallery = [
   },
 ];
 
+export const motion = [
+  {
+    id: "catching-waves",
+    title: "Catching Waves",
+    caption:
+      "A surfing owl shreds a bright ocean wave before coming to rest on a sandy beach.",
+    src: "/videos/surfing-owl.mp4",
+    poster: "/videos/surfing-owl-poster.jpg",
+    width: 720,
+    height: 1072,
+  },
+  {
+    id: "rock-and-roll-owl",
+    title: "Rock and Roll Owl",
+    caption: "A framed electric-guitar owl strums to life right off the studio wall.",
+    src: "/videos/guitar-owl.mp4",
+    poster: "/videos/guitar-owl-poster.jpg",
+    width: 720,
+    height: 798,
+  },
+  {
+    id: "holiday-dance",
+    title: "Holiday Dance",
+    caption: "A festive owl wrapped in Christmas lights dances merrily in falling winter snow.",
+    src: "/videos/christmas-owl.mp4",
+    poster: "/videos/christmas-owl-poster.jpg",
+    width: 464,
+    height: 688,
+  },
+  {
+    id: "the-unexpected-flight",
+    title: "The Unexpected Flight",
+    caption:
+      "A sudden gust of wind catches a bunch of colorful balloons and lifts one owl skyward while his friend watches in surprise.",
+    src: "/videos/balloon-flight-owl.mp4",
+    poster: "/videos/balloon-flight-owl-poster.jpg",
+    width: 480,
+    height: 640,
+  },
+];
+
 export const collection = [
   {
     id: "hinnant-2023-meritage",

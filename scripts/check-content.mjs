@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { collection, gallery } from "../src/data/artworks.js";
+import { collection, gallery, motion } from "../src/data/artworks.js";
 
 const root = path.resolve(import.meta.dirname, "..");
 const errors = [];
@@ -48,11 +48,58 @@ async function checkItem(item, listName) {
   }
 }
 
+async function checkMotion(item) {
+  for (const field of ["id", "title", "caption", "src", "poster"]) {
+    if (!item[field] || typeof item[field] !== "string") {
+      fail(`motion item is missing ${field}`);
+    }
+  }
+  if (!Number.isInteger(item.width) || item.width < 1) fail(`${item.id} width is invalid`);
+  if (!Number.isInteger(item.height) || item.height < 1) fail(`${item.id} height is invalid`);
+  if (!item.src?.startsWith("/videos/") || !item.src.endsWith(".mp4")) {
+    fail(`${item.id} src must be a root-relative mp4 in /videos/`);
+  }
+  if (!item.poster?.startsWith("/videos/") || !item.poster.endsWith(".jpg")) {
+    fail(`${item.id} poster must be a root-relative jpg in /videos/`);
+  }
+
+  const videoPath = path.join(root, "public", item.src.replace(/^\//, ""));
+  try {
+    const buf = await readFile(videoPath);
+    if (buf.length < 12 || buf.toString("ascii", 4, 8) !== "ftyp") {
+      fail(`${item.src} is not an MP4`);
+    }
+  } catch {
+    fail(`Missing video file for ${item.src}`);
+  }
+
+  const posterPath = path.join(root, "public", item.poster.replace(/^\//, ""));
+  try {
+    await access(posterPath);
+    const meta = await sharp(posterPath).metadata();
+    if (meta.exif) fail(`${item.poster} still has EXIF data`);
+    if (meta.width !== item.width || meta.height !== item.height) {
+      fail(
+        `${item.id} poster is listed as ${item.width}x${item.height} but ${item.poster} is ${meta.width}x${meta.height}`,
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error && /poster is listed|EXIF/.test(error.message)) throw error;
+    fail(`Missing poster file for ${item.poster}`);
+  }
+}
+
 const ids = new Set();
 for (const item of [...gallery, ...collection]) {
   if (ids.has(item.id)) fail(`Duplicate id ${item.id}`);
   ids.add(item.id);
   await checkItem(item, item.series ? "gallery" : "collection");
+}
+
+for (const item of motion) {
+  if (ids.has(item.id)) fail(`Duplicate id ${item.id}`);
+  ids.add(item.id);
+  await checkMotion(item);
 }
 
 const html = await readFile(path.join(root, "index.html"), "utf8");
@@ -64,6 +111,23 @@ if (!html.includes('class="placeholder-copy"')) fail("About bio placeholder is m
 if (!html.includes("mailto:hello@charlesheath.com")) fail("Mailto placeholder is missing");
 if (!html.includes(">hello@charlesheath.com<")) fail("Visible placeholder email is missing");
 if (!html.includes("© Charles Heath")) fail("Visible copyright is missing");
+if (!html.includes('id="motion"')) fail("Motion section is missing");
+if (!html.includes("Owls in Motion")) fail("Motion heading is missing");
+if ((html.match(/href="#motion"/g) || []).length < 2) {
+  fail("Header and footer need an In motion link");
+}
+const galleryAt = html.indexOf('id="gallery"');
+const motionAt = html.indexOf('id="motion"');
+const collectionAt = html.indexOf('id="collection"');
+if (!(galleryAt >= 0 && galleryAt < motionAt && motionAt < collectionAt)) {
+  fail("Motion section must sit between the gallery and the collection");
+}
+if (!main.includes("IntersectionObserver")) fail("Scroll playback is missing");
+if (!main.includes('threshold: 0.35')) fail("Motion playback threshold is missing");
+if (!main.includes("prefers-reduced-motion")) fail("Reduced motion handling is missing");
+for (const item of motion) {
+  if (!html.includes(item.poster)) fail(`Poster ${item.poster} is missing from the page`);
+}
 if (!html.includes(gallery[0].src)) fail("Hero does not use the first gallery image");
 if (!/id="year"/.test(html)) fail("Footer year is missing");
 
@@ -78,4 +142,6 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Checked ${gallery.length + collection.length} artworks and the page copy.`);
+console.log(
+  `Checked ${gallery.length + collection.length} artworks, ${motion.length} motion pieces, and the page copy.`,
+);

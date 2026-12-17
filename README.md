@@ -9,13 +9,15 @@ npm install
 npm run dev
 ```
 
-`npm run build` writes the production site to `dist/`. `npm test` checks that every gallery image exists and that the placeholder email and bio are still marked.
+`npm run build` writes the production site to `dist/`. `npm test` checks that every gallery image and motion video exists, and that the placeholder email and bio are still marked.
 
 ## Add a drawing
 
 Edit `src/data/artworks.js`. Each piece is one object in `gallery` (or `collection` for wine labels). Put the image file in `public/images/` and point `src` at it with a root-relative path such as `/images/new-owl.webp`.
 
 The hero picture is the same file as the first gallery piece. It is set in `index.html`.
+
+Moving pictures live in the `motion` list in the same file. Put each `.mp4` and its poster `.jpg` in `public/videos/`.
 
 ## Edit the words
 

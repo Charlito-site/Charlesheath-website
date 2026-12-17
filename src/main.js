@@ -1,6 +1,6 @@
 import "./styles.css";
 
-import { collection, credit, gallery } from "./data/artworks.js";
+import { collection, credit, gallery, motion } from "./data/artworks.js";
 import { createLightbox } from "./lightbox.js";
 
 const lightbox = createLightbox(document.querySelector("#lightbox"));
@@ -157,6 +157,211 @@ function renderCollection() {
   root.append(grid);
 }
 
+function visibleRatio(element) {
+  const rect = element.getBoundingClientRect();
+  const viewportWidth = window.innerWidth || 1;
+  const viewportHeight = window.innerHeight || 1;
+  const width = Math.max(0, Math.min(rect.right, viewportWidth) - Math.max(rect.left, 0));
+  const height = Math.max(0, Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0));
+  const area = rect.width * rect.height;
+  if (area <= 0) return 0;
+  return (width * height) / area;
+}
+
+function renderMotion() {
+  const root = document.querySelector("#motion-root");
+  if (!root) return;
+  root.replaceChildren();
+  if (!motion.length) return;
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const videos = [];
+
+  motion.forEach((item) => {
+    const figure = document.createElement("figure");
+    figure.className = "piece motion-piece";
+    figure.dataset.title = item.title;
+
+    const stage = document.createElement("div");
+    stage.className = "motion-stage";
+    stage.style.setProperty("--ratio", `${item.width} / ${item.height}`);
+
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    const mat = document.createElement("div");
+    mat.className = "mat";
+
+    const video = document.createElement("video");
+    video.className = "motion-video";
+    video.src = item.src;
+    video.poster = item.poster;
+    video.width = item.width;
+    video.height = item.height;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.controls = false;
+    video.disablePictureInPicture = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.draggable = false;
+    video.dataset.protect = "true";
+    const titleId = `motion-title-${item.id}`;
+    const captionId = `motion-caption-${item.id}`;
+    video.setAttribute("aria-labelledby", titleId);
+    video.setAttribute("aria-describedby", captionId);
+
+    mat.append(video);
+    frame.append(mat);
+
+    const controls = document.createElement("div");
+    controls.className = "motion-controls";
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", `${item.title} playback`);
+
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "motion-pill-btn";
+    play.dataset.play = "";
+    play.textContent = "Play";
+
+    const sound = document.createElement("button");
+    sound.type = "button";
+    sound.className = "motion-pill-btn";
+    sound.dataset.sound = "";
+    sound.textContent = "Sound off";
+
+    controls.append(play, sound);
+    stage.append(frame, controls);
+
+    const caption = document.createElement("figcaption");
+    const heading = document.createElement("h3");
+    heading.className = "piece-title";
+    heading.id = titleId;
+    heading.textContent = item.title;
+    const text = document.createElement("p");
+    text.className = "piece-desc";
+    text.id = captionId;
+    text.textContent = item.caption;
+    const line = document.createElement("p");
+    line.className = "piece-copy";
+    line.textContent = credit;
+    caption.append(heading, text, line);
+
+    figure.append(stage, caption);
+    root.append(figure);
+    videos.push(video);
+  });
+
+  const sync = (video) => {
+    const card = video.closest(".motion-piece");
+    if (!(card instanceof HTMLElement)) return;
+    const title = card.dataset.title || "this piece";
+    const play = card.querySelector("[data-play]");
+    const sound = card.querySelector("[data-sound]");
+    if (!(play instanceof HTMLButtonElement) || !(sound instanceof HTMLButtonElement)) return;
+    const playing = !video.paused && !video.ended;
+    play.setAttribute("aria-pressed", playing ? "true" : "false");
+    play.textContent = playing ? "Pause" : "Play";
+    play.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${title}`);
+    const soundOn = !video.muted;
+    sound.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    sound.textContent = soundOn ? "Sound on" : "Sound off";
+    sound.setAttribute(
+      "aria-label",
+      soundOn ? `Turn sound off for ${title}` : `Turn sound on for ${title}`,
+    );
+  };
+
+  const playVideo = (video) => {
+    const pending = video.play();
+    if (pending) pending.catch(() => {});
+  };
+
+  const reduced = () => prefersReduced.matches;
+
+  for (const video of videos) {
+    video.addEventListener("play", () => sync(video));
+    video.addEventListener("pause", () => sync(video));
+    video.addEventListener("volumechange", () => sync(video));
+    video.addEventListener("ended", () => sync(video));
+    sync(video);
+  }
+
+  root.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const card = target.closest(".motion-piece");
+    if (!(card instanceof HTMLElement)) return;
+    const video = card.querySelector("video");
+    if (!(video instanceof HTMLVideoElement)) return;
+
+    if (target.closest("[data-sound]")) {
+      const unmute = video.muted;
+      if (unmute) {
+        for (const other of videos) {
+          if (other !== video) other.muted = true;
+        }
+      }
+      video.muted = !unmute;
+      return;
+    }
+
+    if (target.closest("[data-play]") || target.closest("video")) {
+      if (video.paused || video.ended) {
+        delete video.dataset.userPaused;
+        playVideo(video);
+      } else {
+        video.dataset.userPaused = "true";
+        video.pause();
+      }
+    }
+  });
+
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const video = entry.target;
+        if (!(video instanceof HTMLVideoElement)) continue;
+        const showing = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+        if (!showing) {
+          video.pause();
+          delete video.dataset.userPaused;
+          continue;
+        }
+        if (reduced() || video.dataset.userPaused === "true") continue;
+        playVideo(video);
+      }
+    },
+    { threshold: 0.35 },
+  );
+
+  for (const video of videos) watcher.observe(video);
+
+  prefersReduced.addEventListener("change", () => {
+    if (!reduced()) return;
+    for (const video of videos) {
+      video.dataset.userPaused = "true";
+      video.pause();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      for (const video of videos) video.pause();
+      return;
+    }
+    if (reduced()) return;
+    for (const video of videos) {
+      if (video.dataset.userPaused === "true") continue;
+      if (visibleRatio(video) >= 0.35) playVideo(video);
+    }
+  });
+}
+
 function initLightbox() {
   document.addEventListener("click", (event) => {
     const target = event.target;
@@ -295,6 +500,7 @@ function initProtection() {
 }
 
 renderGallery();
+renderMotion();
 renderCollection();
 initLightbox();
 initNav();
