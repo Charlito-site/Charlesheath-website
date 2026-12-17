@@ -128,6 +128,25 @@ if (!main.includes("prefers-reduced-motion")) fail("Reduced motion handling is m
 for (const item of motion) {
   if (!html.includes(item.poster)) fail(`Poster ${item.poster} is missing from the page`);
 }
+
+if (!html.includes("/images/charles-heath-portrait.webp")) {
+  fail("About portrait is missing");
+}
+if (!html.includes("/images/charles-heath-signature-black-glow.png")) {
+  fail("About signature is missing");
+}
+const portraitMeta = await sharp(path.join(root, "public/images/charles-heath-portrait.webp")).metadata();
+if (portraitMeta.exif) fail("About portrait webp still has EXIF data");
+if (portraitMeta.width !== portraitMeta.height || portraitMeta.width < 1000 || portraitMeta.width > 1200) {
+  fail(`About portrait webp should be a 1000–1200px square, got ${portraitMeta.width}x${portraitMeta.height}`);
+}
+const signMeta = await sharp(
+  path.join(root, "public/images/charles-heath-signature-black-glow.png"),
+).metadata();
+if (signMeta.exif) fail("About signature still has EXIF data");
+if (signMeta.width !== 232 || signMeta.height !== 127) {
+  fail(`About signature is ${signMeta.width}x${signMeta.height}, expected 232x127`);
+}
 if (!html.includes(gallery[0].src)) fail("Hero does not use the first gallery image");
 if (!/id="year"/.test(html)) fail("Footer year is missing");
 
