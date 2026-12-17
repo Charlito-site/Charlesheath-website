@@ -883,7 +883,7 @@ video[data-protect] {
   position: absolute;
   right: 3%;
   bottom: 3%;
-  width: min(38%, 196px);
+  width: min(38%, 216px);
   height: auto;
   pointer-events: none;
 }
