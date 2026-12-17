@@ -132,11 +132,11 @@ for (const item of motion) {
 if (!html.includes("/images/charles-heath-portrait.webp")) {
   fail("About portrait is missing");
 }
-if (!html.includes("/images/charles-heath-signature-black-shadow.png")) {
+if (!html.includes("/images/charles-heath-signature-black-bold.png")) {
   fail("About signature is missing");
 }
-if (!html.includes('width="216"') || !html.includes('height="111"')) {
-  fail("About signature dimensions are not 216 by 111");
+if (!html.includes('width="794"') || !html.includes('height="375"')) {
+  fail("About signature dimensions are not 794 by 375");
 }
 const portraitMeta = await sharp(path.join(root, "public/images/charles-heath-portrait.webp")).metadata();
 if (portraitMeta.exif) fail("About portrait webp still has EXIF data");
@@ -144,11 +144,14 @@ if (portraitMeta.width !== portraitMeta.height || portraitMeta.width < 1000 || p
   fail(`About portrait webp should be a 1000–1200px square, got ${portraitMeta.width}x${portraitMeta.height}`);
 }
 const signMeta = await sharp(
-  path.join(root, "public/images/charles-heath-signature-black-shadow.png"),
+  path.join(root, "public/images/charles-heath-signature-black-bold.png"),
 ).metadata();
 if (signMeta.exif) fail("About signature still has EXIF data");
-if (signMeta.width !== 216 || signMeta.height !== 111) {
-  fail(`About signature is ${signMeta.width}x${signMeta.height}, expected 216x111`);
+if (signMeta.width !== 794 || signMeta.height !== 375) {
+  fail(`About signature is ${signMeta.width}x${signMeta.height}, expected 794x375`);
+}
+if (/portrait-sign[\s\S]*drop-shadow/.test(css)) {
+  fail("About signature has a CSS drop shadow");
 }
 if (!html.includes(gallery[0].src)) fail("Hero does not use the first gallery image");
 if (!/id="year"/.test(html)) fail("Footer year is missing");
