@@ -76,6 +76,16 @@ export const motion = [
     width: 480,
     height: 640,
   },
+  {
+    id: "basketball-owl",
+    title: "Basketball Owl",
+    caption:
+      "An owl in round glasses and a basketball uniform dribbles and handles the ball on a wooden court.",
+    src: "/videos/basketball-owl.mp4",
+    poster: "/videos/basketball-owl-poster.jpg",
+    width: 464,
+    height: 688,
+  },
 ];
 
 export const collection = [

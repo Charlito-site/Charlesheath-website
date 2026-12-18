@@ -159,6 +159,11 @@ if (!heroHtml.includes('src="/videos/gallery-frog-loop.mp4"')) fail("Hero video 
 if (!heroHtml.includes('poster="/videos/gallery-frog-loop-poster.jpg"')) fail("Hero poster is missing");
 if (heroHtml.includes("data-lightbox")) fail("Hero lightbox trigger should be removed");
 if (heroHtml.includes(gallery[0].src)) fail("Hero still shows the gallery still");
+if (heroHtml.includes("basketball-owl")) fail("Basketball clip must stay out of the hero");
+if (motion.at(-1)?.src !== "/videos/basketball-owl.mp4") {
+  fail("Basketball Owl must be the last motion clip");
+}
+if (motion.length !== 5) fail(`Expected 5 motion clips, found ${motion.length}`);
 if ((html.match(/gallery-frog-loop\.mp4/g) || []).length !== 1) {
   fail("Frog video must appear only on the hero");
 }
