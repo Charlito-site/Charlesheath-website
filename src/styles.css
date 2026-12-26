@@ -389,7 +389,7 @@ body.nav-open .site-header {
   }
 
   .nav-links {
-    gap: 1.35rem;
+    gap: 1.05rem;
   }
 
   .site-header:not(.on-light) .nav-links a[aria-current="true"] {
@@ -439,6 +439,14 @@ body.nav-open .site-header {
   font-weight: 460;
   line-height: 1.25;
   letter-spacing: -0.02em;
+}
+
+.hero-note {
+  margin: 0.85rem 0 0;
+  max-width: 28rem;
+  color: rgba(246, 241, 232, 0.86);
+  font-size: 1.02rem;
+  line-height: 1.45;
 }
 
 .signature {
@@ -525,7 +533,7 @@ body.nav-open .site-header {
 
   .hero-art,
   .hero-stage {
-    width: 100%;
+    width: fit-content;
     max-width: 100%;
   }
 
@@ -534,8 +542,9 @@ body.nav-open .site-header {
   }
 
   .hero-video {
-    width: 100%;
+    width: auto;
     max-width: 100%;
+    height: auto;
   }
 
   .hero-art figcaption {
@@ -678,6 +687,7 @@ video[data-protect] {
 
 .gallery h2,
 .motion h2,
+.photography h2,
 .about h2 {
   margin: 0.3rem 0 0;
   font-size: clamp(2.4rem, 5vw, 4rem);
@@ -685,6 +695,38 @@ video[data-protect] {
 
 .gallery .lede {
   margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.origin-piece {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.origin-piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 860px) {
+  .origin-piece {
+    grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr);
+    align-items: center;
+    gap: clamp(1.2rem, 3vw, 2.2rem);
+  }
+}
+
+.photography {
+  background: var(--paper);
+}
+
+.photography .lede {
+  margin-top: 0.7rem;
+}
+
+.availability {
+  max-width: 42rem;
 }
 
 .grid {

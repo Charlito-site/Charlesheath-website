@@ -86,6 +86,36 @@ export const motion = [
     width: 464,
     height: 688,
   },
+  {
+    id: "bird-and-turtle",
+    title: "Bird & Turtle",
+    caption:
+      "An original painting of a bird and a turtle, brought to life in motion and signed Charles Heath.",
+    src: "/videos/bird-and-turtle.mp4",
+    poster: "/videos/bird-and-turtle-poster.jpg",
+    width: 720,
+    height: 960,
+  },
+  {
+    id: "reverence-at-the-manger",
+    title: "Reverence at the Manger",
+    caption:
+      "Six of Charles’s original drawings, brought to life in 3D, gather quietly around a manger scene.",
+    src: "/videos/nativity-owls-3d.mp4",
+    poster: "/videos/nativity-owls-3d-poster.jpg",
+    width: 960,
+    height: 720,
+  },
+  {
+    id: "midnight-blue-lights",
+    title: "Midnight Blue Lights",
+    caption:
+      "The four original Who’s, brought to life in 3D, fly through glowing blue lights.",
+    src: "/videos/blue-lights-3d-owls.mp4",
+    poster: "/videos/blue-lights-3d-owls-poster.jpg",
+    width: 720,
+    height: 1280,
+  },
 ];
 
 export const collection = [

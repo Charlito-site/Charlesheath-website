@@ -160,10 +160,24 @@ if (!heroHtml.includes('poster="/videos/gallery-frog-loop-poster.jpg"')) fail("H
 if (heroHtml.includes("data-lightbox")) fail("Hero lightbox trigger should be removed");
 if (heroHtml.includes(gallery[0].src)) fail("Hero still shows the gallery still");
 if (heroHtml.includes("basketball-owl")) fail("Basketball clip must stay out of the hero");
-if (motion.at(-1)?.src !== "/videos/basketball-owl.mp4") {
-  fail("Basketball Owl must be the last motion clip");
+if (!motion.some((item) => item.src === "/videos/basketball-owl.mp4")) {
+  fail("Basketball Owl is missing from motion");
 }
-if (motion.length !== 5) fail(`Expected 5 motion clips, found ${motion.length}`);
+if (motion.length !== 8) fail(`Expected 8 motion clips, found ${motion.length}`);
+for (const src of [
+  "/videos/bird-and-turtle.mp4",
+  "/videos/nativity-owls-3d.mp4",
+  "/videos/blue-lights-3d-owls.mp4",
+]) {
+  if (!motion.some((item) => item.src === src)) fail(`Motion clip missing: ${src}`);
+  if (heroHtml.includes(src)) fail(`${src} must stay out of the hero`);
+}
+if (!html.includes("/images/four-original-owls.webp")) fail("Four original owls image is missing");
+if (!html.includes('id="photography"')) fail("Photography section is missing");
+if (!html.includes("Gearing up to sell online")) fail("Online-sales note is missing");
+if (!html.includes("Swain County")) fail("Swain County is missing");
+const originals = await sharp(path.join(root, "public/images/four-original-owls.webp")).metadata();
+if (originals.exif) fail("Four original owls image still has EXIF data");
 if ((html.match(/gallery-frog-loop\.mp4/g) || []).length !== 1) {
   fail("Frog video must appear only on the hero");
 }
