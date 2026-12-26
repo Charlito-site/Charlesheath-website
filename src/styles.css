@@ -451,7 +451,7 @@ body.nav-open .site-header {
 
 .signature {
   display: block;
-  width: min(232px, 72%);
+  width: min(280px, 78%);
   height: auto;
   margin: 1.15rem 0 1.3rem;
 }
@@ -971,9 +971,9 @@ video[data-protect] {
 
 .portrait-sign {
   position: absolute;
-  right: 3%;
-  bottom: 3%;
-  width: min(38%, 216px);
+  right: 2.5%;
+  bottom: 2.5%;
+  width: min(54%, 280px);
   height: auto;
   pointer-events: none;
 }
