@@ -107,6 +107,12 @@ const css = await readFile(path.join(root, "src/styles.css"), "utf8");
 const main = await readFile(path.join(root, "src/main.js"), "utf8");
 
 if (!html.includes("Placeholder email")) fail("Contact email is not marked as a placeholder");
+const retiredInquiry = ["comm", "ission"].join("");
+if (`${html}\n${css}\n${main}`.toLowerCase().includes(retiredInquiry)) {
+  fail("Site copy still mentions a retired inquiry type");
+}
+if (!html.includes("Prints and questions")) fail("Contact heading is missing");
+if (!html.includes("draws purely for himself")) fail("About copy is missing the personal-drawing note");
 if (!html.includes('class="placeholder-copy"')) fail("About bio placeholder is missing");
 if (!html.includes("mailto:hello@charlesheath.com")) fail("Mailto placeholder is missing");
 if (!html.includes(">hello@charlesheath.com<")) fail("Visible placeholder email is missing");
