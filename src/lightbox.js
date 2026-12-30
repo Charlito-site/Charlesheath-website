@@ -3,7 +3,6 @@ export function createLightbox(dialog) {
   const title = dialog.querySelector("#lb-title");
   const medium = dialog.querySelector("#lb-medium");
   const desc = dialog.querySelector("#lb-desc");
-  const copy = dialog.querySelector("#lb-copy");
   const count = dialog.querySelector("#lb-count");
   const hint = dialog.querySelector("#lb-hint");
   const stage = dialog.querySelector(".lb-stage");
@@ -28,7 +27,6 @@ export function createLightbox(dialog) {
     medium.hidden = !item.medium;
     desc.textContent = item.description || "";
     desc.hidden = !item.description;
-    copy.textContent = "© Charles Heath. All rights reserved.";
     const multiple = items.length > 1;
     stage.classList.toggle("is-single", !multiple);
     prev.hidden = !multiple;

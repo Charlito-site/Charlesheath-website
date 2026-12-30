@@ -17,8 +17,6 @@
  * featured true lets that piece span the row on wider screens.
  */
 
-export const credit = "© Charles Heath";
-
 export const gallery = [
   {
     id: "owls-on-a-branch",
@@ -90,7 +88,7 @@ export const motion = [
     id: "bird-and-turtle",
     title: "Bird & Turtle",
     caption:
-      "An original painting of a bird and a turtle, brought to life in motion and signed Charles Heath.",
+      "An original painting of a bird and a turtle, brought to life in motion and signed Charles Heath™.",
     src: "/videos/bird-and-turtle.mp4",
     poster: "/videos/bird-and-turtle-poster.jpg",
     width: 720,

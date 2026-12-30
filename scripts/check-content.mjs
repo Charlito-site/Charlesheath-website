@@ -105,6 +105,11 @@ for (const item of motion) {
 const html = await readFile(path.join(root, "index.html"), "utf8");
 const css = await readFile(path.join(root, "src/styles.css"), "utf8");
 const main = await readFile(path.join(root, "src/main.js"), "utf8");
+const artworks = await readFile(path.join(root, "src/data/artworks.js"), "utf8");
+const lightbox = await readFile(path.join(root, "src/lightbox.js"), "utf8");
+if (`${main}\n${artworks}\n${lightbox}`.includes("©") || `${main}\n${artworks}\n${lightbox}`.includes("&copy;")) {
+  fail("Script copy still includes a copyright mark");
+}
 
 if (!html.includes("Placeholder email")) fail("Contact email is not marked as a placeholder");
 const retiredInquiry = ["comm", "ission"].join("");
@@ -116,7 +121,17 @@ if (!html.includes("draws purely for himself")) fail("About copy is missing the 
 if (!html.includes('class="placeholder-copy"')) fail("About bio placeholder is missing");
 if (!html.includes("mailto:hello@charlesheath.com")) fail("Mailto placeholder is missing");
 if (!html.includes(">hello@charlesheath.com<")) fail("Visible placeholder email is missing");
-if (!html.includes("© Charles Heath")) fail("Visible copyright is missing");
+const footerStart = html.indexOf("<footer");
+const footerEnd = html.indexOf("</footer>");
+const footerHtml = footerStart >= 0 && footerEnd > footerStart ? html.slice(footerStart, footerEnd) : "";
+const pageWithoutFooter = footerStart >= 0 ? html.slice(0, footerStart) + html.slice(footerEnd) : html;
+if (!footerHtml.includes("©") || !footerHtml.includes("Charles Heath. All rights reserved.")) {
+  fail("Footer copyright line is missing");
+}
+if ((footerHtml.match(/©/g) || []).length !== 1) fail("Footer should keep exactly one copyright mark");
+if (pageWithoutFooter.includes("©") || pageWithoutFooter.includes("&copy;")) {
+  fail("Copyright mark appears outside the footer");
+}
 if (!html.includes('id="motion"')) fail("Motion section is missing");
 if (!html.includes("Owls in Motion")) fail("Motion heading is missing");
 if ((html.match(/href="#motion"/g) || []).length < 2) {

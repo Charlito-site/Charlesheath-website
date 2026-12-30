@@ -1,6 +1,6 @@
 import "./styles.css";
 
-import { collection, credit, gallery, motion } from "./data/artworks.js";
+import { collection, gallery, motion } from "./data/artworks.js";
 import { createLightbox } from "./lightbox.js";
 
 const lightbox = createLightbox(document.querySelector("#lightbox"));
@@ -71,11 +71,6 @@ function pieceFigure(item, index, kind, { featured, showDescription }) {
     text.textContent = item.description;
     caption.append(text);
   }
-
-  const line = document.createElement("p");
-  line.className = "piece-copy";
-  line.textContent = credit;
-  caption.append(line);
 
   figure.append(button, caption);
   return figure;
@@ -276,10 +271,7 @@ function renderMotion() {
     text.className = "piece-desc";
     text.id = captionId;
     text.textContent = item.caption;
-    const line = document.createElement("p");
-    line.className = "piece-copy";
-    line.textContent = credit;
-    caption.append(heading, text, line);
+    caption.append(heading, text);
 
     figure.append(stage, caption);
     root.append(figure);
@@ -561,7 +553,7 @@ function initProtection() {
     if (!target.closest("[data-protect], .frame-button")) return;
     event.preventDefault();
     if (!(toast instanceof HTMLElement)) return;
-    toast.textContent = "© Charles Heath. Please enjoy the art here instead of saving it.";
+    toast.textContent = "Please enjoy the art here instead of saving it.";
     toast.hidden = false;
     window.clearTimeout(hideTimer);
     hideTimer = window.setTimeout(() => {
