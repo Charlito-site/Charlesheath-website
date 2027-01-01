@@ -219,6 +219,9 @@ if (!html.includes("/images/hinnant-2023-meritage.webp")) fail("Meritage image i
 if (!html.includes("Awards won by wines carrying Charles Heath’s label art")) {
   fail("Wine awards footnote is missing");
 }
+for (const wine of ["Cabernet Sauvignon", "Carolina Wildflower", "Blanc du Bois"]) {
+  if (!html.includes(wine)) fail(`Wine section is missing ${wine}`);
+}
 const originals = await sharp(path.join(root, "public/images/four-original-owls.webp")).metadata();
 if (originals.exif) fail("Four original owls image still has EXIF data");
 if ((html.match(/gallery-frog-loop\.mp4/g) || []).length !== 1) {

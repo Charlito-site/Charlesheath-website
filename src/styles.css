@@ -981,6 +981,11 @@ video[data-protect] {
   max-width: 46rem;
 }
 
+.collection-awards .award-standout {
+  color: var(--cream);
+  font-weight: 700;
+}
+
 .collection-single .piece {
   margin: 0;
 }
