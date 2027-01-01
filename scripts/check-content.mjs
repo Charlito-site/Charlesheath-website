@@ -110,6 +110,9 @@ const lightbox = await readFile(path.join(root, "src/lightbox.js"), "utf8");
 if (`${main}\n${artworks}\n${lightbox}`.includes("©") || `${main}\n${artworks}\n${lightbox}`.includes("&copy;")) {
   fail("Script copy still includes a copyright mark");
 }
+if (`${html}\n${main}\n${artworks}\n${lightbox}`.includes("™")) {
+  fail("Typed copy still includes a trademark symbol");
+}
 
 if (!html.includes("Placeholder email")) fail("Contact email is not marked as a placeholder");
 const retiredInquiry = ["comm", "ission"].join("");
@@ -209,11 +212,20 @@ if (!html.includes('id="photography"')) fail("Photography section is missing");
 if (!html.includes("Gearing up to sell online")) fail("Online-sales note is missing");
 if (!html.includes("Swain County")) fail("Swain County is missing");
 if (!html.includes("The Charles Heath Collection")) fail("Wine collection heading is missing");
-if (!html.includes("Artwork by Charles Heath™ · Licensed to Hinnant Family Vineyards")) {
+if (!html.includes("Artwork by") || !html.includes("Licensed to Hinnant Family Vineyards")) {
   fail("Wine collection eyebrow is missing");
 }
-if (html.includes("Heath™,") || html.includes("Heath™ ,")) {
-  fail("A trademark is followed by an awkward comma");
+if (!html.includes('class="brand"') || !html.includes("charles-heath-signature-black-bold-tm.png")) {
+  fail("Header signature is missing");
+}
+if ((html.match(/alt="Charles Heath signature"/g) || []).length < 4) {
+  fail("Signature images need the Charles Heath signature alt text");
+}
+const inkSignMeta = await sharp(
+  path.join(root, "public/images/charles-heath-signature-black-bold-tm.png"),
+).metadata();
+if (inkSignMeta.width !== 1600 || inkSignMeta.height !== 712) {
+  fail(`Header light signature is ${inkSignMeta.width}x${inkSignMeta.height}, expected 1600x712`);
 }
 if (!html.includes("/images/hinnant-2023-meritage.webp")) fail("Meritage image is missing");
 if (!html.includes("Awards won by wines carrying Charles Heath’s label art")) {
